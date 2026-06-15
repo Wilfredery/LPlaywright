@@ -44,7 +44,7 @@ test.describe('Mocking API Responses', () => {
   });
 
   test('should display out-of-stock correctly', async ({ page }) => {
-    // Return products where one has zero stock
+    // Products sorted alphabetically — the zero-stock one will be last
     await page.route('**/api/products*', route => {
       route.fulfill({
         status: 200,
@@ -57,14 +57,14 @@ test.describe('Mocking API Responses', () => {
     });
     
     await page.goto('/');
-    
+
     // Should display 2 products
     const productCards = page.locator('.product-card');
     await expect(productCards).toHaveCount(2);
     
-    // First product should show out of stock indicator
-    const firstProduct = productCards.first();
-    await expect(firstProduct.locator('.product-stock')).toContainText(/out of stock|0/i);
+    // Product with 0 stock sorts last alphabetically (Wireless > Mechanical)
+    const outOfStockProduct = productCards.last();
+    await expect(outOfStockProduct.locator('.product-stock')).toContainText(/out of stock|0/i);
   });
 
   test('should handle add-to-cart failure', async ({ page }) => {

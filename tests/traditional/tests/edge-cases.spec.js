@@ -89,8 +89,15 @@ test.describe('Edge Cases', () => {
   });
 
   test('should not allow checkout with empty cart', async ({ page }) => {
-    // Go directly to checkout with empty cart
+    // Add an item to cart first so checkout page loads
+    await page.locator('.add-to-cart-btn').first().click();
+    await page.waitForTimeout(500);
+    
+    // Go to checkout page
     await page.goto('/checkout.html');
+    
+    // Clear the cart via API to make it empty
+    await page.request.delete('http://localhost:3000/api/cart');
     
     // Fill out the form
     await page.locator('#firstName').fill('Test');
@@ -108,8 +115,8 @@ test.describe('Edge Cases', () => {
     await page.locator('#placeOrderBtn').click();
     
     // Should show error about empty cart
-    const toast = page.locator('#toast');
-    await expect(toast).toBeVisible();
+    const errorMessage = page.locator('#errorMessage');
+    await expect(errorMessage).toBeVisible();
   });
 
   // --- FORM VALIDATION EDGE CASES ---
@@ -132,6 +139,7 @@ test.describe('Edge Cases', () => {
     await page.locator('#name').fill('Another User');
     await page.locator('#email').fill('demo@techmart.com');
     await page.locator('#password').fill('password123');
+    await page.locator('#confirmPassword').fill('password123');
     await page.locator('button[type="submit"]').click();
     
     // Should show error about existing email
